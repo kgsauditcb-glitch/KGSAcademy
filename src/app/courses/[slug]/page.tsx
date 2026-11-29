@@ -118,7 +118,14 @@ export default async function CourseDetailPage({ params }: PageProps<'/courses/[
           <div className="mt-6 border-t border-(--border) pt-6">
             <h3 className="font-bold">Interested?</h3>
             <div className="mt-3">
-              <EnquiryForm />
+              <EnquiryForm
+                courseContext={{
+                  title: course.title,
+                  price: course.on_demand ? 'On request' : price,
+                  duration_days: course.duration_days,
+                  mode: course.mode,
+                }}
+              />
             </div>
           </div>
         </aside>
