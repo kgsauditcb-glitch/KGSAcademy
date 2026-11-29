@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SessionRow } from '@/components/SessionRow';
 import { EnquiryForm } from '@/components/EnquiryForm';
+import { WhatsAppDetails } from '@/components/WhatsAppContext';
 import { getCourseBySlug, isSupabaseConfigured } from '@/lib/data';
 
 export async function generateMetadata({ params }: PageProps<'/courses/[slug]'>) {
@@ -54,6 +55,18 @@ export default async function CourseDetailPage({ params }: PageProps<'/courses/[
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-14">
+      <WhatsAppDetails
+        text={[
+          `Course: ${course.title}`,
+          course.standards ? `Standard: ${course.standards.code}` : null,
+          price ? `Price: ${price}` : 'Price: On request',
+          course.duration_days ? `Duration: ${course.duration_days} days` : null,
+          `Mode: ${course.mode.replace('_', ' ')}`,
+          course.certificate ? 'Certificate included' : null,
+        ]
+          .filter(Boolean)
+          .join('\n')}
+      />
       <Link href="/courses" className="text-sm font-bold text-(--text-secondary) hover:text-orange-300 hover:underline">
         ← All courses
       </Link>

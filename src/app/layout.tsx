@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { WhatsAppButton } from '@/components/WhatsAppButton';
+import { WhatsAppProvider } from '@/components/WhatsAppContext';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -47,9 +48,11 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           </div>
         </header>
 
-        <main className="flex-1">{children}</main>
+        <WhatsAppProvider>
+          <main className="flex-1">{children}</main>
 
-        <WhatsAppButton />
+          <WhatsAppButton />
+        </WhatsAppProvider>
 
         <footer className="border-t border-white/10 bg-[#172554] text-[#bfdbfe]">
           <div className="mx-auto grid max-w-6xl gap-8 px-6 py-12 sm:grid-cols-2 lg:grid-cols-4">
