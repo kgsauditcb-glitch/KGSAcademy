@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useEffect, type FormEvent } from 'react';
+import { whatsappChatUrl } from '@/lib/whatsapp';
 
 export function EnquiryForm() {
   const [status, setStatus] = useState<
@@ -53,10 +54,8 @@ Message:
 ${data.message || 'No message provided'}
       `.trim();
 
-      
-      const managementNumber = '919999999999';
-
-      const url = `https://wa.me/${managementNumber}?text=${encodeURIComponent(message)}`;
+      // WhatsApp handoff: open management chat with the enquiry prefilled.
+      const url = whatsappChatUrl(message);
 
       setWhatsappUrl(url);
 
