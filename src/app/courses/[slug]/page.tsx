@@ -36,7 +36,7 @@ export default async function CourseDetailPage({ params }: PageProps<'/courses/[
           <p className="mt-3 text-(--text-secondary)">
             Supabase is not configured yet — copy .env.example to .env.local and apply the migration.
           </p>
-          <Link href="/courses" className="mt-6 inline-block font-bold text-(--text-secondary) hover:text-orange-300 hover:underline">
+          <Link href="/courses" className="mt-6 inline-block font-bold text-(--text-secondary) hover:text-(--accent-chip) hover:underline">
             ← Back to courses
           </Link>
         </div>
@@ -67,7 +67,7 @@ export default async function CourseDetailPage({ params }: PageProps<'/courses/[
           .filter(Boolean)
           .join('\n')}
       />
-      <Link href="/courses" className="text-sm font-bold text-(--text-secondary) hover:text-orange-300 hover:underline">
+      <Link href="/courses" className="text-sm font-bold text-(--text-secondary) hover:text-(--accent-chip) hover:underline">
         ← All courses
       </Link>
 
@@ -75,7 +75,7 @@ export default async function CourseDetailPage({ params }: PageProps<'/courses/[
         <div>
           <div className="flex flex-wrap items-center gap-2">
             {course.standards && (
-              <span className="rounded-md bg-orange-950 px-2 py-1 text-xs font-extrabold text-orange-300">
+              <span className="rounded-md bg-(--accent-soft) px-2 py-1 text-xs font-extrabold text-(--accent-chip)">
                 {course.standards.code}
               </span>
             )}
@@ -108,7 +108,7 @@ export default async function CourseDetailPage({ params }: PageProps<'/courses/[
         <aside className="h-fit rounded-2xl border border-(--border) bg-(--bg-card) p-6 lg:sticky lg:top-24">
           <div className="text-2xl font-black">
             {course.on_demand ? (
-              <span className="text-orange-400">Price on Request</span>
+              <span className="text-(--accent)">Price on Request</span>
             ) : price ? (
               price
             ) : (

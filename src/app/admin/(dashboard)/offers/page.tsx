@@ -59,7 +59,7 @@ export default async function AdminOffersPage() {
                 return (
                   <tr key={o.id} className="hover:bg-(--bg-page)">
                     <td className="px-5 py-3">
-                      <Link href={`/admin/offers/${o.id}`} className="font-bold hover:text-orange-300">{o.title}</Link>
+                      <Link href={`/admin/offers/${o.id}`} className="font-bold hover:text-(--accent)">{o.title}</Link>
                       {o.banner_text && <p className="text-xs text-(--text-secondary)">{o.banner_text}</p>}
                     </td>
                     <td className="px-5 py-3">

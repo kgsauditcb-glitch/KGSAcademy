@@ -121,7 +121,7 @@ const activities = await getEnquiryActivityHistory(
                 {count}
               </p>
 
-              <p className="mt-2 text-xs font-semibold text-orange-400">
+              <p className="mt-2 text-xs font-semibold text-(--accent)">
                 {active ? 'Currently selected' : 'View enquiries →'}
               </p>
             </Link>

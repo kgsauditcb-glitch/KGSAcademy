@@ -196,7 +196,7 @@ export default function EnquiryCard({
               {formatDate(enquiry.created_at)}
             </p>
 
-            <p className="mt-1 text-sm font-semibold text-orange-400">
+            <p className="mt-1 text-sm font-semibold text-(--accent)">
               {getDaysAgo(enquiry.created_at)}
             </p>
 
@@ -215,7 +215,7 @@ export default function EnquiryCard({
               {formatDate(currentStatusSince)}
             </p>
 
-            <p className="mt-1 text-sm font-semibold text-orange-400">
+            <p className="mt-1 text-sm font-semibold text-(--accent)">
               {getDaysAgo(currentStatusSince)}
             </p>
 
@@ -236,7 +236,7 @@ export default function EnquiryCard({
                   {formatDate(lastActivity.created_at)}
                 </p>
 
-                <p className="mt-1 text-sm font-semibold text-orange-400">
+                <p className="mt-1 text-sm font-semibold text-(--accent)">
                   {getDaysAgo(lastActivity.created_at)}
                 </p>
 
@@ -337,7 +337,7 @@ export default function EnquiryCard({
       </p>
     </div>
 
-    <span className="text-sm font-semibold text-orange-400">
+    <span className="text-sm font-semibold text-(--accent)">
       {showTimeline ? 'Hide History ↑' : 'View History ↓'}
     </span>
   </button>

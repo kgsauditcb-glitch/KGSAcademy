@@ -52,7 +52,7 @@ export function CourseCard({
           />
         ) : (
           <div className="flex h-full items-end bg-gradient-to-br from-orange-900 to-amber-900 p-4">
-            <span className="text-xs font-extrabold uppercase tracking-wide text-orange-300">
+            <span className="text-xs font-extrabold uppercase tracking-wide text-(--accent-chip)">
               {course.categories?.name ?? 'Course'}
               {course.featured && ' • Featured'}
             </span>
@@ -77,11 +77,11 @@ export function CourseCard({
 
       {/* Course Details */}
       <div className="p-5">
-        <span className="inline-block rounded-md bg-orange-950 px-2 py-1 text-[11px] font-extrabold text-orange-300">
+        <span className="inline-block rounded-md bg-(--accent-soft) px-2 py-1 text-[11px] font-extrabold text-(--accent-chip)">
           {course.standards?.code ?? course.mode.replace('_', ' ')}
         </span>
 
-        <h3 className="mt-2 text-lg font-bold leading-snug group-hover:text-orange-300">
+        <h3 className="mt-2 text-lg font-bold leading-snug group-hover:text-(--accent-chip)">
           {course.title}
         </h3>
 
@@ -92,7 +92,7 @@ export function CourseCard({
         </div>
 
         {course.on_demand ? (
-          <div className="mt-4 font-extrabold text-orange-400">
+          <div className="mt-4 font-extrabold text-(--accent)">
             Price on Request
           </div>
         ) : finalPrice ? (

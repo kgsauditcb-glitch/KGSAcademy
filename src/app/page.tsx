@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { CourseCard } from '@/components/CourseCard';
 import { SessionRow } from '@/components/SessionRow';
 import { EnquiryForm } from '@/components/EnquiryForm';
+import { HeroCarousel } from '@/components/HeroCarousel';
 import { connection } from 'next/server';
 import {
   getFeaturedCourses,
@@ -31,8 +32,15 @@ export default async function Home() {
   return (
     <>
       {/* Hero */}
-      <section className="bg-gradient-to-br from-blue-950 via-blue-950 to-blue-900 text-white">
-        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 lg:grid-cols-[1.2fr_.8fr] lg:items-center">
+      <section className="relative overflow-hidden bg-blue-950 text-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/training.jpg"
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover opacity-25"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-950/95 via-blue-950/85 to-blue-900/75" />
+        <div className="relative mx-auto grid max-w-6xl gap-10 px-6 py-20 lg:grid-cols-[1.2fr_.8fr] lg:items-center">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-orange-200">
               Professional learning • Live & classroom
@@ -64,39 +72,84 @@ export default async function Home() {
   </button>
 </form>
           </div>
-          <div className="rounded-3xl border border-white/15 bg-white/10 p-6 backdrop-blur">
-            <h3 className="font-bold">Academy at a glance</h3>
-           <div className="mt-4 divide-y divide-white/10 text-sm">
-  <Link
-    href="#featured-courses"
-    className="flex justify-between py-3 transition hover:text-orange-200"
-  >
-    <span>Courses & programmes</span>
-    <b className="text-orange-200">{courses.length || '—'} </b>
-  </Link>
-
-  <Link
-    href="#upcoming-sessions"
-    className="flex justify-between py-3 transition hover:text-orange-200"
-  >
-    <span>Upcoming sessions</span>
-    <b className="text-orange-200">{sessions.length || '—'} </b>
-  </Link>
-
-  <Link
-    href="#standards"
-    className="flex justify-between py-3 transition hover:text-orange-200"
-  >
-    <span>Standards covered</span>
-    <b className="text-orange-200">{standards.length || '—'} </b>
-  </Link>
-
-  <div className="flex justify-between py-3">
-    <span>Delivery modes</span>
-    <b>Classroom • Live Online</b>
-  </div>
-</div>
-          </div>
+          <HeroCarousel
+            slides={[
+              {
+                key: 'glance',
+                title: 'Academy at a glance',
+                subtitle: 'Live catalogue and upcoming sessions',
+                content: (
+                  <div className="divide-y divide-white/10">
+                    <Link
+                      href="#featured-courses"
+                      className="flex justify-between py-3 transition hover:text-orange-200"
+                    >
+                      <span>Courses & programmes</span>
+                      <b className="text-orange-200">{courses.length || '—'}</b>
+                    </Link>
+                    <Link
+                      href="#upcoming-sessions"
+                      className="flex justify-between py-3 transition hover:text-orange-200"
+                    >
+                      <span>Upcoming sessions</span>
+                      <b className="text-orange-200">{sessions.length || '—'}</b>
+                    </Link>
+                    <Link
+                      href="#standards"
+                      className="flex justify-between py-3 transition hover:text-orange-200"
+                    >
+                      <span>Standards covered</span>
+                      <b className="text-orange-200">{standards.length || '—'}</b>
+                    </Link>
+                    <div className="flex justify-between py-3">
+                      <span>Delivery modes</span>
+                      <b>Classroom • Live Online</b>
+                    </div>
+                  </div>
+                ),
+              },
+              {
+                key: 'why',
+                title: 'Why learn with KGS',
+                subtitle: 'Built for working professionals',
+                content: (
+                  <ul className="space-y-2.5">
+                    {[
+                      'Certified expert trainers with 10+ years audit experience',
+                      'HRDC-claimable and Exemplar Global recognised courses',
+                      'Real-world case studies from industry',
+                      'Post-training follow-up projects for teams',
+                    ].map((item) => (
+                      <li key={item} className="flex gap-2.5">
+                        <span className="mt-0.5 text-orange-300">✓</span>
+                        <span className="text-white/80">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ),
+              },
+              {
+                key: 'modes',
+                title: 'Flexible delivery',
+                subtitle: 'Learn your way',
+                content: (
+                  <ul className="space-y-2.5">
+                    {[
+                      ['Classroom', 'Instructor-led sessions at our training centres'],
+                      ['Live online', 'Interactive virtual classrooms via Zoom / Teams'],
+                      ['In-house', 'Custom programmes delivered at your premises'],
+                      ['Weekend batches', 'Sat & Sun options for busy professionals'],
+                    ].map(([mode, desc]) => (
+                      <li key={mode} className="flex justify-between gap-4 py-1.5">
+                        <b className="shrink-0 text-orange-200">{mode}</b>
+                        <span className="text-right text-white/70">{desc}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ),
+              },
+            ]}
+          />
         </div>
       </section>
 
@@ -125,28 +178,50 @@ export default async function Home() {
       )}
 
       {/* Who we are */}
-      <section className="border-b border-(--border) bg-(--bg-card)">
-        <div className="mx-auto grid max-w-6xl gap-8 px-6 py-16 lg:grid-cols-[.9fr_1.1fr] lg:items-center">
+      <section className="relative overflow-hidden border-b border-(--border) bg-(--bg-card)">
+        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 lg:grid-cols-[1.1fr_.9fr] lg:items-center">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-orange-600">
               A brief introduction
             </p>
             <h2 className="mt-2 text-3xl font-black tracking-tight">Who we are</h2>
+            <div className="mt-5 space-y-4 text-(--text-secondary)">
+              <p>
+                We specialize in delivering high-impact training programs in ISO 9001
+                and Integrated Management Systems. With certified trainers,
+                HRDC-claimable courses, and real-world examples, we prepare
+                professionals and organizations for success in quality, safety, and
+                environmental compliance.
+              </p>
+              <p>
+                Our value-added service includes the integration of industry
+                experience in delivering courses, with many case studies and
+                follow-up post-training projects for some trainings — ensuring
+                effectiveness as well as value contribution to your organization.
+              </p>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-3">
+              {['Certified trainers', 'HRDC-claimable', 'Case-study driven', 'Post-training support'].map((chip) => (
+                <span
+                  key={chip}
+                  className="rounded-full border border-(--border) bg-(--bg-page) px-3.5 py-1.5 text-xs font-bold text-(--text-secondary)"
+                >
+                  {chip}
+                </span>
+              ))}
+            </div>
           </div>
-          <div className="space-y-4 text-(--text-secondary)">
-            <p>
-              We specialize in delivering high-impact training programs in ISO 9001
-              and Integrated Management Systems. With certified trainers,
-              HRDC-claimable courses, and real-world examples, we prepare
-              professionals and organizations for success in quality, safety, and
-              environmental compliance.
-            </p>
-            <p>
-              Our value-added service includes the integration of industry
-              experience in delivering courses, with many case studies and
-              follow-up post-training projects for some trainings — ensuring
-              effectiveness as well as value contribution to your organization.
-            </p>
+          <div className="relative">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/training.jpg"
+              alt="KGS Academy training session"
+              className="h-72 w-full rounded-3xl object-cover lg:h-96"
+            />
+            <div className="absolute -bottom-5 left-5 rounded-2xl border border-(--border) bg-(--bg-card) px-5 py-4 shadow-lg">
+              <p className="text-2xl font-black text-orange-600">10+</p>
+              <p className="text-xs font-bold text-(--text-secondary)">years of audit & training expertise</p>
+            </div>
           </div>
         </div>
       </section>
@@ -171,7 +246,7 @@ export default async function Home() {
               key={ind.title}
               className="rounded-2xl border border-(--border) bg-(--bg-card) p-5 transition hover:border-orange-400 hover:shadow-sm"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-950 text-sm font-black text-orange-300">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-(--accent-soft) text-sm font-black text-(--accent-chip)">
                 {ind.short}
               </div>
               <h3 className="mt-3 font-bold">{ind.title}</h3>
@@ -191,7 +266,7 @@ export default async function Home() {
             <h2 className="text-3xl font-black tracking-tight">What&apos;s happening</h2>
             <p className="mt-1 text-(--text-secondary)">Upcoming sessions across the academy.</p>
           </div>
-          <Link href="/calendar" className="text-sm font-bold text-(--text-secondary) hover:text-orange-300 hover:underline">
+          <Link href="/calendar" className="text-sm font-bold text-(--text-secondary) hover:text-(--accent) hover:underline">
             View full calendar →
           </Link>
         </div>
@@ -224,7 +299,7 @@ export default async function Home() {
             <h2 className="text-3xl font-black tracking-tight">Explore the Academy</h2>
             <p className="mt-1 text-(--text-secondary)">Featured courses from the catalogue.</p>
           </div>
-          <Link href="/courses" className="text-sm font-bold text-(--text-secondary) hover:text-orange-300 hover:underline">
+          <Link href="/courses" className="text-sm font-bold text-(--text-secondary) hover:text-(--accent) hover:underline">
             View all courses →
           </Link>
         </div>
@@ -275,7 +350,7 @@ export default async function Home() {
                 <h2 className="text-3xl font-black tracking-tight">Offers & discounts</h2>
                 <p className="mt-1 text-(--text-secondary)">Limited-time deals on courses and workshops.</p>
               </div>
-              <Link href="/courses" className="text-sm font-bold text-(--text-secondary) hover:text-orange-300">
+              <Link href="/courses" className="text-sm font-bold text-(--text-secondary) hover:text-(--accent)">
                 Browse courses →
               </Link>
             </div>
@@ -286,7 +361,7 @@ export default async function Home() {
                   className="relative overflow-hidden rounded-2xl border border-(--border) bg-(--bg-page) p-6"
                 >
                   <div className="absolute -right-4 -top-4 h-20 w-20 rounded-full bg-orange-500/15" />
-                  <span className="inline-block rounded-full bg-orange-950 px-3 py-1 text-xs font-black text-orange-300">
+                  <span className="inline-block rounded-full bg-(--accent-soft) px-3 py-1 text-xs font-black text-(--accent-chip)">
                     {offerBadgeLabel(o)}
                   </span>
                   <h3 className="mt-3 text-lg font-bold">{o.title}</h3>
@@ -295,7 +370,7 @@ export default async function Home() {
                   )}
                   <div className="mt-4 flex items-center justify-between text-xs text-(--text-secondary)">
                     {o.code ? (
-                      <span className="rounded-lg border border-dashed border-orange-400 px-2 py-1 font-mono font-bold text-orange-300">
+                      <span className="rounded-lg border border-dashed border-(--accent) px-2 py-1 font-mono font-bold text-(--accent-chip)">
                         {o.code}
                       </span>
                     ) : (

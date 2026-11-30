@@ -111,7 +111,7 @@ export default async function AdminCoursesPage({
 
                  <td className="px-5 py-4 text-(--text-secondary)">
   {course.on_demand ? (
-    <span className="font-semibold text-orange-400">
+    <span className="font-semibold text-(--accent)">
       Price on Request
     </span>
   ) : course.price_inr != null ? (
