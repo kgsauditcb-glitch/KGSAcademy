@@ -400,14 +400,14 @@ export default async function Home() {
             Our courses are certified and recognized by leading international
             accreditation bodies.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-8 sm:gap-12">
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-10 sm:gap-16">
             {[1, 2, 3].map((n) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={n}
                 src={`/accreditations/accreditation-${n}.png`}
                 alt="Accreditation partner logo"
-                className="h-20 w-20 rounded-2xl bg-white object-contain p-2 opacity-80 transition hover:opacity-100"
+                className="h-36 w-36 rounded-3xl bg-white object-contain p-3 opacity-90 transition hover:scale-105 hover:opacity-100"
               />
             ))}
           </div>
