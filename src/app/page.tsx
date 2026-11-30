@@ -124,6 +124,63 @@ export default async function Home() {
         </section>
       )}
 
+      {/* Who we are */}
+      <section className="border-b border-(--border) bg-(--bg-card)">
+        <div className="mx-auto grid max-w-6xl gap-8 px-6 py-16 lg:grid-cols-[.9fr_1.1fr] lg:items-center">
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-orange-600">
+              A brief introduction
+            </p>
+            <h2 className="mt-2 text-3xl font-black tracking-tight">Who we are</h2>
+          </div>
+          <div className="space-y-4 text-(--text-secondary)">
+            <p>
+              We specialize in delivering high-impact training programs in ISO 9001
+              and Integrated Management Systems. With certified trainers,
+              HRDC-claimable courses, and real-world examples, we prepare
+              professionals and organizations for success in quality, safety, and
+              environmental compliance.
+            </p>
+            <p>
+              Our value-added service includes the integration of industry
+              experience in delivering courses, with many case studies and
+              follow-up post-training projects for some trainings — ensuring
+              effectiveness as well as value contribution to your organization.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Industries we serve */}
+      <section className="mx-auto max-w-6xl px-6 py-16">
+        <div className="mb-8">
+          <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-orange-600">
+            Industries we serve
+          </p>
+          <h2 className="mt-2 text-3xl font-black tracking-tight">
+            Training built for your sector
+          </h2>
+          <p className="mt-2 max-w-2xl text-(--text-secondary)">
+            Certified and recognized programmes for quality, environmental, and
+            occupational health &amp; safety management systems across industries.
+          </p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {INDUSTRIES.map((ind) => (
+            <div
+              key={ind.title}
+              className="rounded-2xl border border-(--border) bg-(--bg-card) p-5 transition hover:border-orange-400 hover:shadow-sm"
+            >
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-950 text-sm font-black text-orange-300">
+                {ind.short}
+              </div>
+              <h3 className="mt-3 font-bold">{ind.title}</h3>
+              <p className="mt-1 text-sm text-(--text-secondary)">{ind.description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Today's sessions */}
       <section
   id='upcoming-sessions'
@@ -258,6 +315,30 @@ export default async function Home() {
         </section>
       )}
 
+      {/* Accreditations */}
+      <section className="border-t border-(--border) bg-(--bg-card)">
+        <div className="mx-auto max-w-6xl px-6 py-14">
+          <h2 className="text-center text-3xl font-black tracking-tight">
+            Our accreditations
+          </h2>
+          <p className="mx-auto mt-2 max-w-xl text-center text-(--text-secondary)">
+            Our courses are certified and recognized by leading international
+            accreditation bodies.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-8 sm:gap-12">
+            {[1, 2, 3].map((n) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={n}
+                src={`/accreditations/accreditation-${n}.png`}
+                alt="Accreditation partner logo"
+                className="h-20 w-20 rounded-2xl bg-white object-contain p-2 opacity-80 transition hover:opacity-100"
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Enquiry */}
       <section className="mx-auto max-w-6xl px-6 py-16">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr]">
@@ -276,6 +357,49 @@ export default async function Home() {
     </>
   );
 }
+
+const INDUSTRIES = [
+  {
+    short: 'M&P',
+    title: 'Manufacturing & Production',
+    description: 'Quality and safety management systems for production floors and supply chains.',
+  },
+  {
+    short: 'O&G',
+    title: 'Oil & Gas',
+    description: 'Compliance training for high-risk operational and contractor environments.',
+  },
+  {
+    short: 'C&E',
+    title: 'Construction & Engineering',
+    description: 'Safety, quality and environmental programmes for project-driven organisations.',
+  },
+  {
+    short: 'H&M',
+    title: 'Healthcare & Medical Devices',
+    description: 'ISO 13485, MDSAP and EU-MDR regulatory compliance training.',
+  },
+  {
+    short: 'L&W',
+    title: 'Logistics & Warehousing',
+    description: 'Warehouse safety, GDP and supply-chain quality standards.',
+  },
+  {
+    short: 'F&B',
+    title: 'Food & Beverage',
+    description: 'Food safety, HACCP and ISO 22000 management-system courses.',
+  },
+  {
+    short: 'E&T',
+    title: 'Education & Training Institutions',
+    description: 'Capability building for trainers, auditors and quality professionals.',
+  },
+  {
+    short: 'PSG',
+    title: 'Public Sector & Government Agencies',
+    description: 'Standards-based training for public institutions and agencies.',
+  },
+];
 
 function EmptyState({ title, hint }: { title: string; hint?: string }) {
   return (
