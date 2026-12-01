@@ -7,6 +7,7 @@ import { SessionRow } from '@/components/SessionRow';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { WhatsAppDetails } from '@/components/WhatsAppContext';
 import { getCourseBySlug, isSupabaseConfigured } from '@/lib/data';
+import { createClient } from '@/lib/supabase/server';
 
 export async function generateMetadata({ params }: PageProps<'/courses/[slug]'>) {
   const { slug } = await params;
@@ -45,6 +46,8 @@ export default async function CourseDetailPage({ params }: PageProps<'/courses/[
     notFound();
   }
 
+
+
   const sessions = (course.course_sessions ?? [])
     .filter((s) => s.status !== 'cancelled')
     .sort((a, b) => a.start_date.localeCompare(b.start_date));
@@ -52,6 +55,9 @@ export default async function CourseDetailPage({ params }: PageProps<'/courses/[
   const currency = course.currency_code || 'INR';
   const price = formatPrice(course.price_inr, currency);
   const mrp = formatPrice(course.mrp_inr, currency);
+  const supabase = await createClient();
+
+const coursePdfs = course.course_content_pdfs ?? [];
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-14">
@@ -93,6 +99,78 @@ export default async function CourseDetailPage({ params }: PageProps<'/courses/[
           {course.description && (
             <p className="mt-6 whitespace-pre-line text-(--text-secondary)">{course.description}</p>
           )}
+
+  {coursePdfs.length > 0 && (
+  <section className="mt-8 rounded-2xl border border-(--border) bg-(--bg-card) p-5">
+    <div className="mb-5">
+      <h2 className="text-xl font-black">
+        Course Content & Study Materials
+      </h2>
+
+      <p className="mt-1 text-sm text-(--text-secondary)">
+        Download the course documents and study materials below.
+      </p>
+    </div>
+
+    <div className="space-y-3">
+      {coursePdfs.map((pdf, index) => {
+        const pdfUrl = supabase.storage
+          .from('course-materials')
+          .getPublicUrl(pdf.path, {
+            download: pdf.name || true,
+          }).data.publicUrl;
+
+        return (
+          <div
+            key={pdf.path}
+            className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-(--border) bg-(--bg-subtle) p-4"
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="shrink-0 rounded-xl bg-red-500/10 p-3">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="text-red-400"
+                >
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <path d="M14 2v6h6" />
+                  <path d="M8 13h8M8 17h8" />
+                </svg>
+              </div>
+
+              <div className="min-w-0">
+                <p className="break-words text-sm font-bold">
+                  {pdf.name || `Course Document ${index + 1}`}
+                </p>
+
+                <p className="mt-1 text-xs text-(--text-secondary)">
+                  PDF Document
+                </p>
+              </div>
+            </div>
+
+            <a
+              href={pdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-orange-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-orange-800"
+            >
+              Download PDF
+              <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+)}
 
           <h2 className="mt-10 text-2xl font-black">Upcoming sessions</h2>
 

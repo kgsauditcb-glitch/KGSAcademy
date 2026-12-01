@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { createCourseAction } from '../actions';
 import { CourseForm } from '../CourseForm';
 import { getCategories, getStandards } from '@/lib/data';
+import { connection } from 'next/server';
 
 export const metadata = {
   title: 'Create Course',
@@ -17,6 +18,8 @@ type PageProps = {
 };
 
 export default async function NewCoursePage({ searchParams }: PageProps) {
+  await connection();
+
   const params = await searchParams;
 
   const [categories, standards] = await Promise.all([
