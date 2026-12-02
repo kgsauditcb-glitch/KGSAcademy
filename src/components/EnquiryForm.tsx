@@ -121,7 +121,7 @@ export function EnquiryForm({ courseContext }: { courseContext?: CourseContext }
         autoComplete="off"
       />
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <label className={label} htmlFor="enq-name">
             Full name
@@ -163,7 +163,7 @@ export function EnquiryForm({ courseContext }: { courseContext?: CourseContext }
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <label className={label} htmlFor="enq-type">
             Enquiry type

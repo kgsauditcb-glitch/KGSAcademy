@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { WhatsAppButton } from '@/components/WhatsAppButton';
 import { WhatsAppProvider } from '@/components/WhatsAppContext';
+import { MobileNav } from '@/components/MobileNav';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -25,22 +27,33 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         />
       </head>
       <body className="min-h-full flex flex-col bg-(--bg-page) text-(--text-primary)">
-        <header className="sticky top-0 z-20 border-b border-white/10 bg-blue-950/90 backdrop-blur">
-          <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-6">
-            <Link href="/" className="text-xl font-black tracking-tight">
-              <span className="text-white">KGS</span><span className="text-orange-400">Academy</span>
+        <header className="sticky top-0 z-20 border-b border-blue-100 bg-white/95 backdrop-blur">
+          <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:gap-6 sm:px-6">
+            <Link href="/" className="flex shrink-0 items-center gap-2.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/kgs-logo.jpeg"
+                alt="KGS Academy"
+                className="h-9 w-auto rounded-md object-contain sm:h-10"
+              />
+              <span className="hidden text-xl font-black tracking-tight min-[420px]:inline">
+                <span className="text-sky-600">KGS</span><span className="text-orange-600">Academy</span>
+              </span>
             </Link>
-            <nav className="hidden items-center gap-5 text-sm font-semibold text-white md:flex">
-              <Link href="/courses" className="hover:text-orange-300">Courses</Link>
-              <Link href="/calendar" className="hover:text-orange-300">Calendar</Link>
-              <Link href="/standards" className="hover:text-orange-300">Standards</Link>
-              <Link href="/enquiry" className="hover:text-orange-300">Enquire</Link>
+            <nav className="hidden items-center gap-5 text-sm font-semibold text-blue-900 md:flex">
+              <Link href="/courses" className="hover:text-orange-600">Courses</Link>
+              <Link href="/calendar" className="hover:text-orange-600">Calendar</Link>
+              <Link href="/standards" className="hover:text-orange-600">Standards</Link>
+              <Link href="/enquiry" className="hover:text-orange-600">Enquire</Link>
             </nav>
-            <div className="ml-auto flex items-center gap-3">
+            <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+              <Suspense fallback={null}>
+                <MobileNav />
+              </Suspense>
               <ThemeToggle />
               <Link
                 href="/enquiry"
-                className="rounded-lg bg-orange-700 px-4 py-1.5 text-sm font-bold text-white hover:bg-orange-800"
+                className="rounded-lg bg-orange-700 px-3 py-1.5 text-sm font-bold whitespace-nowrap text-white hover:bg-orange-800 sm:px-4"
               >
                 Enquiry
               </Link>

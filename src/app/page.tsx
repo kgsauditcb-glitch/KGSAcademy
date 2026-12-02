@@ -45,7 +45,7 @@ export default async function Home() {
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-orange-200">
               Professional learning • Live & classroom
             </p>
-            <h1 className="mt-3 text-5xl font-black leading-[1.05] tracking-tight">
+            <h1 className="mt-3 text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl">
               Find the right course. At the right time.
             </h1>
             <p className="mt-5 max-w-xl text-lg text-white/80">
@@ -219,7 +219,7 @@ export default async function Home() {
               className="h-72 w-full rounded-3xl object-cover lg:h-96"
             />
             <div className="absolute -bottom-5 left-5 rounded-2xl border border-(--border) bg-(--bg-card) px-5 py-4 shadow-lg">
-              <p className="text-2xl font-black text-orange-600">10+</p>
+              <p className="text-2xl font-black text-orange-600">20+</p>
               <p className="text-xs font-bold text-(--text-secondary)">years of audit & training expertise</p>
             </div>
           </div>

@@ -97,7 +97,7 @@ export default async function AdminSessionsPage({
         </div>
       )}
 
-      <div className="mt-8 overflow-hidden rounded-2xl border border-(--border) bg-(--bg-card)">
+      <div className="mt-8 overflow-x-auto rounded-2xl border border-(--border) bg-(--bg-card)">
         <div className="flex items-center justify-between border-b border-(--border) px-5 py-4">
           <h2 className="font-black">All Sessions</h2>
           <span className="text-xs font-bold text-(--text-secondary)">

@@ -19,8 +19,8 @@ export function SessionRow({
   courseSlug?: string | null;
 }) {
   return (
-    <div className="flex items-center gap-4 border-b border-(--border) py-4 last:border-0">
-      <div className="w-24 shrink-0 text-sm font-extrabold text-(--text-secondary)">
+    <div className="flex items-center gap-3 border-b border-(--border) py-4 last:border-0 sm:gap-4">
+      <div className="w-16 shrink-0 text-xs font-extrabold text-(--text-secondary) sm:w-24 sm:text-sm">
         {formatDate(session.start_date)}
       </div>
       <div className="min-w-0 flex-1">
