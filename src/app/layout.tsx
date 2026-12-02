@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { WhatsAppButton } from '@/components/WhatsAppButton';
@@ -46,7 +47,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
               <Link href="/enquiry" className="hover:text-orange-600">Enquire</Link>
             </nav>
             <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
-              <MobileNav />
+              <Suspense fallback={null}>
+                <MobileNav />
+              </Suspense>
               <ThemeToggle />
               <Link
                 href="/enquiry"
