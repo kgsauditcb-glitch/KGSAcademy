@@ -19,6 +19,10 @@ const COURSE_SELECT = `
 export type CourseWithRelations = Course & {
   categories: Pick<Category, 'name' | 'slug'> | null;
   standards: Pick<Standard, 'code' | 'name' | 'slug'> | null;
+  course_content_pdfs: {
+    path: string;
+    name: string;
+  }[];
 };
 
 export async function getFeaturedCourses(): Promise<CourseWithRelations[]> {
