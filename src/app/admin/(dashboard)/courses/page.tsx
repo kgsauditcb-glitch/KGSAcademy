@@ -4,6 +4,7 @@ export const instant = false;
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { getAllCourses } from '@/lib/data';
+import { deleteCourseAction } from './actions';
 
 export const metadata = {
   title: 'Admin — Courses',
@@ -12,6 +13,7 @@ export const metadata = {
 type PageProps = {
   searchParams: Promise<{
     success?: string;
+    error?: string;
   }>;
 };
 
@@ -32,11 +34,13 @@ export default async function AdminCoursesPage({
     searchParams,
   ]);
 
-  const successMessage =
-    params.success === 'created'
-      ? 'Course created successfully.'
-      : params.success === 'updated'
-        ? 'Course updated successfully.'
+ const successMessage =
+  params.success === 'created'
+    ? 'Course created successfully.'
+    : params.success === 'updated'
+      ? 'Course updated successfully.'
+      : params.success === 'deleted'
+        ? 'Course deleted successfully.'
         : null;
 
   return (
@@ -64,6 +68,12 @@ export default async function AdminCoursesPage({
           {successMessage}
         </div>
       )}
+
+      {params.error && (
+  <div className="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm font-semibold text-red-400">
+    {params.error}
+  </div>
+)}
 
       <div className="mt-8 overflow-x-auto rounded-2xl border border-(--border) bg-(--bg-card)">
         <table className="w-full text-sm">
@@ -138,14 +148,25 @@ export default async function AdminCoursesPage({
                     </span>
                   </td>
 
-                  <td className="px-5 py-4 text-right">
-                    <Link
-                      href={`/admin/courses/${course.id}/edit`}
-                      className="inline-block rounded-lg border border-(--border) px-4 py-2 text-xs font-bold transition hover:border-orange-500 hover:text-orange-500"
-                    >
-                      Edit
-                    </Link>
-                  </td>
+                 <td className="px-5 py-4">
+  <div className="flex items-center justify-end gap-2">
+    <Link
+      href={`/admin/courses/${course.id}/edit`}
+      className="inline-block rounded-lg border border-(--border) px-4 py-2 text-xs font-bold transition hover:border-orange-500 hover:text-orange-500"
+    >
+      Edit
+    </Link>
+
+    <form action={deleteCourseAction.bind(null, course.id)}>
+      <button
+        type="submit"
+        className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-xs font-bold text-red-400 transition hover:bg-red-500 hover:text-white"
+      >
+        Delete
+      </button>
+    </form>
+  </div>
+</td>
                 </tr>
               ))
             )}

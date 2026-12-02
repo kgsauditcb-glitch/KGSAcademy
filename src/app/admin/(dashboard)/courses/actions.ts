@@ -545,3 +545,95 @@ export async function updateCourseAction(
 }
 
 
+export async function deleteCourseAction(courseId: string) {
+  const supabase = await requireAdmin();
+
+  try {
+    const { data: course, error } = await supabase
+      .from('courses')
+      .select(
+        'id, slug, thumbnail_url, course_content_pdfs, course_content_pdf_path'
+      )
+      .eq('id', courseId)
+      .maybeSingle();
+
+    if (error) throw new Error(error.message);
+    if (!course) throw new Error('Course not found.');
+
+    // Collect all PDF paths.
+    const pdfPaths: string[] = [];
+
+    if (Array.isArray(course.course_content_pdfs)) {
+      for (const pdf of course.course_content_pdfs as {
+        path: string;
+        name: string;
+      }[]) {
+        if (pdf.path) pdfPaths.push(pdf.path);
+      }
+    }
+
+    if (
+      course.course_content_pdf_path &&
+      !pdfPaths.includes(course.course_content_pdf_path)
+    ) {
+      pdfPaths.push(course.course_content_pdf_path);
+    }
+
+    // Get thumbnail storage path.
+    let thumbnailPath: string | null = null;
+
+    if (course.thumbnail_url) {
+      const marker = '/course-thumbnails/';
+      const index = course.thumbnail_url.indexOf(marker);
+
+      if (index !== -1) {
+        thumbnailPath = decodeURIComponent(
+          course.thumbnail_url
+            .slice(index + marker.length)
+            .split('?')[0]
+        );
+      }
+    }
+
+    // Delete course from Supabase database.
+    const { error: deleteError } = await supabase
+      .from('courses')
+      .delete()
+      .eq('id', courseId);
+
+    if (deleteError) throw new Error(deleteError.message);
+
+    // Delete thumbnail from Supabase Storage.
+    if (thumbnailPath) {
+      const { error } = await supabase.storage
+        .from('course-thumbnails')
+        .remove([thumbnailPath]);
+
+      if (error) console.error('Thumbnail deletion failed:', error.message);
+    }
+
+    // Delete PDFs from Supabase Storage.
+    if (pdfPaths.length > 0) {
+      const { error } = await supabase.storage
+        .from('course-materials')
+        .remove(pdfPaths);
+
+      if (error) console.error('PDF deletion failed:', error.message);
+    }
+
+    revalidateCoursePages(course.slug);
+
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : 'Could not delete course.';
+
+    redirect(
+      `/admin/courses?error=${encodeURIComponent(message)}`
+    );
+  }
+
+  redirect('/admin/courses?success=deleted');
+}
+
+
+
