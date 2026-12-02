@@ -25,16 +25,24 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         />
       </head>
       <body className="min-h-full flex flex-col bg-(--bg-page) text-(--text-primary)">
-        <header className="sticky top-0 z-20 border-b border-white/10 bg-blue-950/90 backdrop-blur">
+        <header className="sticky top-0 z-20 border-b border-blue-100 bg-white/95 backdrop-blur">
           <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-6">
-            <Link href="/" className="text-xl font-black tracking-tight">
-              <span className="text-white">KGS</span><span className="text-orange-400">Academy</span>
+            <Link href="/" className="flex items-center gap-2.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/kgs-logo.jpeg"
+                alt="KGS Academy"
+                className="h-10 w-auto rounded-md object-contain"
+              />
+              <span className="text-xl font-black tracking-tight">
+                <span className="text-sky-600">KGS</span><span className="text-orange-600">Academy</span>
+              </span>
             </Link>
-            <nav className="hidden items-center gap-5 text-sm font-semibold text-white md:flex">
-              <Link href="/courses" className="hover:text-orange-300">Courses</Link>
-              <Link href="/calendar" className="hover:text-orange-300">Calendar</Link>
-              <Link href="/standards" className="hover:text-orange-300">Standards</Link>
-              <Link href="/enquiry" className="hover:text-orange-300">Enquire</Link>
+            <nav className="hidden items-center gap-5 text-sm font-semibold text-blue-900 md:flex">
+              <Link href="/courses" className="hover:text-orange-600">Courses</Link>
+              <Link href="/calendar" className="hover:text-orange-600">Calendar</Link>
+              <Link href="/standards" className="hover:text-orange-600">Standards</Link>
+              <Link href="/enquiry" className="hover:text-orange-600">Enquire</Link>
             </nav>
             <div className="ml-auto flex items-center gap-3">
               <ThemeToggle />
