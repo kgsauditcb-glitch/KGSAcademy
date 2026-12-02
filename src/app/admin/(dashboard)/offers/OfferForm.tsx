@@ -46,7 +46,7 @@ export function OfferForm({
         <textarea id="description" name="description" rows={2} defaultValue={offer?.description ?? ''} className={input} />
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className={label} htmlFor="discount_type">Discount type</label>
           <select id="discount_type" name="discount_type" defaultValue={offer?.discount_type ?? 'percent'} className={input}>
@@ -60,7 +60,7 @@ export function OfferForm({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className={label} htmlFor="code">Coupon code (optional)</label>
           <input id="code" name="code" defaultValue={offer?.code ?? ''} className={input} placeholder="e.g. FESTIVE15" />
@@ -81,7 +81,7 @@ export function OfferForm({
         <input id="banner_text" name="banner_text" defaultValue={offer?.banner_text ?? ''} className={input} placeholder="e.g. Flat 15% off all courses" />
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className={label} htmlFor="starts_at">Starts at</label>
           <input id="starts_at" name="starts_at" type="datetime-local" defaultValue={toLocal(offer?.starts_at ?? null)} className={input} />
@@ -92,7 +92,7 @@ export function OfferForm({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className={label} htmlFor="sort_order">Sort order</label>
           <input id="sort_order" name="sort_order" type="number" defaultValue={offer?.sort_order ?? 0} className={input} />

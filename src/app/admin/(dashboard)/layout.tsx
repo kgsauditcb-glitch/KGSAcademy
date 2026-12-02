@@ -102,25 +102,25 @@ async function AdminLayoutContent({
   }
 
   return (
-    <div className="mx-auto flex max-w-6xl gap-8 px-6 py-10">
-      <aside className="w-52 shrink-0">
+    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 md:flex-row md:gap-8 md:py-10">
+      <aside className="w-full shrink-0 md:w-52">
         <p className="px-3 text-xs font-extrabold uppercase tracking-wide text-(--text-secondary)">
           Admin
         </p>
 
-        <nav className="mt-3 space-y-1">
+        <nav className="mt-3 flex gap-1 overflow-x-auto pb-1 md:block md:space-y-1 md:overflow-visible md:pb-0">
           {nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="block rounded-lg px-3 py-2 text-sm font-bold text-(--text-secondary) hover:bg-(--bg-subtle)"
+              className="block shrink-0 rounded-lg px-3 py-2 text-sm font-bold whitespace-nowrap text-(--text-secondary) hover:bg-(--bg-subtle) md:whitespace-normal"
             >
               {item.label}
             </Link>
           ))}
         </nav>
 
-        <div className="mt-8 px-1">
+        <div className="mt-4 px-1 md:mt-8">
           <AdminSignOut />
         </div>
       </aside>

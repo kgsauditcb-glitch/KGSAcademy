@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { WhatsAppButton } from '@/components/WhatsAppButton';
 import { WhatsAppProvider } from '@/components/WhatsAppContext';
+import { MobileNav } from '@/components/MobileNav';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
               <Link href="/enquiry" className="hover:text-orange-600">Enquire</Link>
             </nav>
             <div className="ml-auto flex items-center gap-3">
+              <MobileNav />
               <ThemeToggle />
               <Link
                 href="/enquiry"

@@ -45,7 +45,7 @@ export default async function Home() {
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-orange-200">
               Professional learning • Live & classroom
             </p>
-            <h1 className="mt-3 text-5xl font-black leading-[1.05] tracking-tight">
+            <h1 className="mt-3 text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl">
               Find the right course. At the right time.
             </h1>
             <p className="mt-5 max-w-xl text-lg text-white/80">

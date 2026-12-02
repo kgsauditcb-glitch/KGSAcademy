@@ -77,7 +77,7 @@ export function WhatsAppButton() {
                 <label className={label} htmlFor="wa-name">Name</label>
                 <input id="wa-name" name="name" required className={input} autoComplete="name" />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className={label} htmlFor="wa-phone">Phone</label>
                   <input id="wa-phone" name="phone" type="tel" className={input} autoComplete="tel" />

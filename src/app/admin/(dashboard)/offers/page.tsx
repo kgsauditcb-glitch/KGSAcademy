@@ -37,7 +37,7 @@ export default async function AdminOffersPage() {
         </Link>
       </div>
 
-      <div className="mt-8 overflow-hidden rounded-2xl border border-(--border) bg-(--bg-card)">
+      <div className="mt-8 overflow-x-auto rounded-2xl border border-(--border) bg-(--bg-card)">
         <table className="w-full text-sm">
           <thead className="bg-(--bg-page) text-left text-xs font-extrabold uppercase tracking-wide text-(--text-secondary)">
             <tr>
