@@ -156,6 +156,70 @@ async function uploadThumbnail(
   };
 }
 
+async function uploadCoursePdfs(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  formData: FormData,
+) {
+  const files = formData
+    .getAll('course_content_pdfs')
+    .filter((item): item is File => item instanceof File && item.size > 0);
+
+  if (files.length === 0) {
+    return [];
+  }
+
+  const uploadedFiles: { path: string; name: string }[] = [];
+
+  try {
+    for (const file of files) {
+      if (
+        file.type !== 'application/pdf' ||
+        !file.name.toLowerCase().endsWith('.pdf')
+      ) {
+        throw new Error(`${file.name} is not a valid PDF.`);
+      }
+
+      if (file.size > 20 * 1024 * 1024) {
+        throw new Error(`${file.name} exceeds the 20 MB limit.`);
+      }
+
+      const safeName = file.name
+        .replace(/[^a-zA-Z0-9.-]/g, '-')
+        .replace(/-+/g, '-');
+
+      const filePath = `${crypto.randomUUID()}-${safeName}`;
+
+      const { error } = await supabase.storage
+        .from('course-materials')
+        .upload(filePath, file, {
+          contentType: 'application/pdf',
+          upsert: false,
+        });
+
+      if (error) {
+        throw new Error(
+          `Upload failed for ${file.name}: ${error.message}`,
+        );
+      }
+
+      uploadedFiles.push({
+        path: filePath,
+        name: file.name,
+      });
+    }
+
+    return uploadedFiles;
+  } catch (error) {
+    if (uploadedFiles.length > 0) {
+      await supabase.storage
+        .from('course-materials')
+        .remove(uploadedFiles.map((file) => file.path));
+    }
+
+    throw error;
+  }
+}
+
 function getCourseValues(formData: FormData) {
   const title = textValue(formData, 'title');
 
@@ -236,8 +300,9 @@ function revalidateCoursePages(slug?: string) {
 
 export async function createCourseAction(formData: FormData) {
   const supabase = await requireAdmin();
-  let uploadedPath: string | null = null;
-  let slug = '';
+ let uploadedPath: string | null = null;
+let uploadedPdfPaths: string[] = [];
+let slug = '';
 
   try {
     const values = getCourseValues(formData);
@@ -250,6 +315,8 @@ export async function createCourseAction(formData: FormData) {
 
     const thumbnail = await uploadThumbnail(supabase, formData);
     uploadedPath = thumbnail?.path ?? null;
+   const coursePdfs = await uploadCoursePdfs(supabase, formData);
+uploadedPdfPaths = coursePdfs.map((file) => file.path);
 
     const { error } = await supabase.from('courses').insert({
       title: values.title,
@@ -268,6 +335,7 @@ on_demand: values.on_demand,
       featured: values.featured,
       status: values.status,
       thumbnail_url: thumbnail?.url ?? null,
+      course_content_pdfs: coursePdfs,
     });
 
     if (error) throw new Error(error.message);
@@ -277,6 +345,11 @@ on_demand: values.on_demand,
         .from('course-thumbnails')
         .remove([uploadedPath]);
     }
+ if (uploadedPdfPaths.length > 0) {
+  await supabase.storage
+    .from('course-materials')
+    .remove(uploadedPdfPaths);
+}
 
     const message =
       error instanceof Error ? error.message : 'Could not create course.';
@@ -296,11 +369,58 @@ export async function updateCourseAction(
   formData: FormData,
 ) {
   const supabase = await requireAdmin();
+
   let uploadedPath: string | null = null;
+  let uploadedPdfPaths: string[] = [];
   let slug = '';
 
   try {
     const values = getCourseValues(formData);
+
+    // Fetch existing documents, including legacy single-PDF fields.
+    const { data: existingCourse, error: existingError } =
+      await supabase
+        .from('courses')
+        .select(
+          'course_content_pdfs, course_content_pdf_path, course_content_pdf_name',
+        )
+        .eq('id', courseId)
+        .maybeSingle();
+
+    if (existingError) {
+      throw new Error(existingError.message);
+    }
+
+    if (!existingCourse) {
+      throw new Error('Course not found.');
+    }
+
+    const storedPdfs = Array.isArray(
+      existingCourse.course_content_pdfs,
+    )
+      ? (existingCourse.course_content_pdfs as {
+          path: string;
+          name: string;
+        }[])
+      : [];
+
+    // Include an old single PDF if it has not already been migrated.
+    const existingPdfs = [...storedPdfs];
+
+    if (
+      existingCourse.course_content_pdf_path &&
+      !existingPdfs.some(
+        (pdf) =>
+          pdf.path === existingCourse.course_content_pdf_path,
+      )
+    ) {
+      existingPdfs.push({
+        path: existingCourse.course_content_pdf_path,
+        name:
+          existingCourse.course_content_pdf_name ??
+          'Course document.pdf',
+      });
+    }
 
     slug = await getUniqueSlug(
       supabase,
@@ -309,8 +429,33 @@ export async function updateCourseAction(
       courseId,
     );
 
+    // Upload thumbnail.
     const thumbnail = await uploadThumbnail(supabase, formData);
     uploadedPath = thumbnail?.path ?? null;
+
+    // Upload all newly selected PDFs.
+    const coursePdfs = await uploadCoursePdfs(
+      supabase,
+      formData,
+    );
+
+    uploadedPdfPaths = coursePdfs.map((file) => file.path);
+
+    // Identify documents selected for removal.
+    const removePdfPaths = formData
+      .getAll('remove_course_pdf')
+      .filter(
+        (value): value is string =>
+          typeof value === 'string',
+      );
+
+    // Keep existing documents except those selected for removal.
+    const updatedPdfs = [
+      ...existingPdfs.filter(
+        (pdf) => !removePdfPaths.includes(pdf.path),
+      ),
+      ...coursePdfs,
+    ];
 
     const updateValues = {
       title: values.title,
@@ -321,18 +466,23 @@ export async function updateCourseAction(
       standard_id: values.standard_id,
       duration_days: values.duration_days,
       mode: values.mode,
-
-      // Pricing fields
       price_inr: values.price_inr,
       mrp_inr: values.mrp_inr,
       currency_code: values.currency_code,
       on_demand: values.on_demand,
-
       certificate: values.certificate,
       featured: values.featured,
       status: values.status,
 
-      ...(thumbnail ? { thumbnail_url: thumbnail.url } : {}),
+      ...(thumbnail
+        ? { thumbnail_url: thumbnail.url }
+        : {}),
+
+      course_content_pdfs: updatedPdfs,
+
+      // Clear old fields after migrating their data.
+      course_content_pdf_path: null,
+      course_content_pdf_name: null,
     };
 
     const { data, error } = await supabase
@@ -342,16 +492,41 @@ export async function updateCourseAction(
       .select('id')
       .maybeSingle();
 
-    if (error) throw new Error(error.message);
+    if (error) {
+      throw new Error(error.message);
+    }
 
     if (!data) {
-      throw new Error('Course not found or update was not permitted.');
+      throw new Error(
+        'Course not found or update was not permitted.',
+      );
+    }
+
+    // Delete only documents explicitly removed by the admin.
+    if (removePdfPaths.length > 0) {
+      const { error: deleteError } = await supabase.storage
+        .from('course-materials')
+        .remove(removePdfPaths);
+
+      if (deleteError) {
+        console.error(
+          'Could not delete removed course documents:',
+          deleteError.message,
+        );
+      }
     }
   } catch (error) {
+    // Clean up newly uploaded files if the update fails.
     if (uploadedPath) {
       await supabase.storage
         .from('course-thumbnails')
         .remove([uploadedPath]);
+    }
+
+    if (uploadedPdfPaths.length > 0) {
+      await supabase.storage
+        .from('course-materials')
+        .remove(uploadedPdfPaths);
     }
 
     const message =
@@ -365,6 +540,7 @@ export async function updateCourseAction(
   }
 
   revalidateCoursePages(slug);
+
   redirect('/admin/courses?success=updated');
 }
 

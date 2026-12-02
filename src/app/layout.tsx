@@ -74,6 +74,21 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
               <Link href="/enquiry" className="mt-2 block text-sm hover:text-white">Corporate training</Link>
               <Link href="/enquiry" className="mt-2 block text-sm hover:text-white">Group enquiries</Link>
             </div>
+            <div>
+  <h4 className="font-bold text-white">Information</h4>
+  <Link
+    href="/privacy-policy"
+    className="mt-2 block text-sm hover:text-white"
+  >
+    Privacy Policy
+  </Link>
+  <Link
+    href="/contact-us"
+    className="mt-2 block text-sm hover:text-white"
+  >
+    Contact Us
+  </Link>
+</div>
           </div>
           <div className="border-t border-white/10 py-4 text-center text-xs">
             © 2026 KGS Academy

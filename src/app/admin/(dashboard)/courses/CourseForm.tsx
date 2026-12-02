@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import Link from 'next/link';
 
@@ -28,10 +28,17 @@ type CourseFormValues = {
   mrp_inr?: number | null;
   certificate?: boolean;
   featured?: boolean;
+  course_content_pdf_path?: string | null;
+course_content_pdf_name?: string | null;
+
   status?: string;
   thumbnail_url?: string | null;
   currency_code?: string | null;
 on_demand?: boolean;
+course_content_pdfs?: {
+  path: string;
+  name: string;
+}[] | null;
 };
 
 type CourseFormProps = {
@@ -86,6 +93,60 @@ export function CourseForm({
       setThumbnailPreview(URL.createObjectURL(file));
     }
   }
+
+  const pdfInputRef = useRef<HTMLInputElement>(null);
+const [pdfFiles, setPdfFiles] = useState<File[]>([]);
+const [isDragging, setIsDragging] = useState(false);
+
+function syncPdfInput(files: File[]) {
+  if (!pdfInputRef.current) return;
+
+  const dataTransfer = new DataTransfer();
+
+  files.forEach((file) => dataTransfer.items.add(file));
+
+  pdfInputRef.current.files = dataTransfer.files;
+}
+
+function addPdfFiles(files: FileList | File[]) {
+  const selectedFiles = Array.from(files);
+
+  const validFiles = selectedFiles.filter(
+    (file) =>
+      file.type === 'application/pdf' &&
+      file.name.toLowerCase().endsWith('.pdf') &&
+      file.size <= 20 * 1024 * 1024,
+  );
+
+  if (validFiles.length !== selectedFiles.length) {
+    alert('Only PDF files up to 20 MB are allowed.');
+  }
+
+  setPdfFiles((previous) => {
+    const combined = [...previous, ...validFiles];
+
+    const uniqueFiles = combined.filter(
+      (file, index, array) =>
+        array.findIndex(
+          (item) =>
+            item.name === file.name &&
+            item.size === file.size &&
+            item.lastModified === file.lastModified,
+        ) === index,
+    );
+
+    syncPdfInput(uniqueFiles);
+    return uniqueFiles;
+  });
+}
+
+function removePdfFile(index: number) {
+  setPdfFiles((previous) => {
+    const updated = previous.filter((_, i) => i !== index);
+    syncPdfInput(updated);
+    return updated;
+  });
+}
 
   return (
     <form action={action} className="space-y-8">
@@ -345,6 +406,143 @@ export function CourseForm({
           className="mt-5 block w-full text-sm text-(--text-secondary) file:mr-4 file:rounded-lg file:border-0 file:bg-orange-500 file:px-4 file:py-2.5 file:font-bold file:text-white hover:file:bg-orange-600"
         />
       </section>
+
+       {/* Course Content Documents */}
+<section className="rounded-2xl border border-(--border) bg-(--bg-card) p-6">
+  <h2 className="text-lg font-black">Course documents</h2>
+
+  <p className="mt-1 text-sm text-(--text-secondary)">
+    Upload multiple PDF study materials and course documents.
+    Maximum 20 MB per PDF.
+  </p>
+
+  <div
+    onDragOver={(event) => {
+      event.preventDefault();
+      setIsDragging(true);
+    }}
+    onDragLeave={() => setIsDragging(false)}
+    onDrop={(event) => {
+      event.preventDefault();
+      setIsDragging(false);
+      addPdfFiles(event.dataTransfer.files);
+    }}
+    onClick={() => pdfInputRef.current?.click()}
+    className={`mt-5 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-10 text-center transition ${
+      isDragging
+        ? 'border-orange-500 bg-orange-500/10'
+        : 'border-(--border) bg-(--bg-page) hover:border-orange-500'
+    }`}
+  >
+    <div className="mb-3 text-4xl">📄</div>
+
+    <p className="text-sm font-bold">
+      Drop your PDF documents here
+    </p>
+
+    <p className="mt-2 text-xs text-(--text-secondary)">
+      Or click to browse multiple files
+    </p>
+
+    <input
+      ref={pdfInputRef}
+      type="file"
+      name="course_content_pdfs"
+      accept=".pdf,application/pdf"
+      multiple
+      className="hidden"
+     onChange={(event) => {
+  addPdfFiles(event.target.files ?? []);
+  event.target.value = '';
+}}
+    />
+  </div>
+
+  {pdfFiles.length > 0 && (
+    <div className="mt-6 space-y-3">
+      <h3 className="text-sm font-bold">
+        New documents ({pdfFiles.length})
+      </h3>
+
+      {pdfFiles.map((file, index) => (
+        <div
+          key={`${file.name}-${file.size}-${index}`}
+          className="flex items-center justify-between gap-3 rounded-xl border border-(--border) bg-(--bg-page) p-4"
+        >
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold">
+              {file.name}
+            </p>
+            <p className="text-xs text-(--text-secondary)">
+              {(file.size / (1024 * 1024)).toFixed(2)} MB
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => removePdfFile(index)}
+            className="text-sm font-bold text-red-400"
+          >
+            Remove
+          </button>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {(() => {
+  const existingDocuments = [
+    ...(initialData?.course_content_pdfs ?? []),
+    ...(initialData?.course_content_pdf_path &&
+    !(initialData.course_content_pdfs ?? []).some(
+      (pdf) => pdf.path === initialData.course_content_pdf_path
+    )
+      ? [
+          {
+            path: initialData.course_content_pdf_path,
+            name:
+              initialData.course_content_pdf_name ??
+              'Course document.pdf',
+          },
+        ]
+      : []),
+  ];
+
+  return existingDocuments.length > 0 ? (
+    <div className="mt-6 space-y-3">
+      <h3 className="text-sm font-bold">
+        Existing documents ({existingDocuments.length})
+      </h3>
+
+      {existingDocuments.map((pdf) => (
+        <div
+          key={pdf.path}
+          className="flex items-center justify-between gap-3 rounded-xl border border-(--border) bg-(--bg-page) p-4"
+        >
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold">
+              {pdf.name}
+            </p>
+            <p className="text-xs text-(--text-secondary)">
+              Previously uploaded
+            </p>
+          </div>
+
+          <label className="flex shrink-0 cursor-pointer items-center gap-2 text-xs font-bold text-red-400">
+            <input
+              type="checkbox"
+              name="remove_course_pdf"
+              value={pdf.path}
+              className="h-4 w-4 accent-red-500"
+            />
+            Remove
+          </label>
+        </div>
+      ))}
+    </div>
+  ) : null;
+})()}
+</section>
 
       {/* Publishing Settings */}
       <section className="rounded-2xl border border-(--border) bg-(--bg-card) p-6">
