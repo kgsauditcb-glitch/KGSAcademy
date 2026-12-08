@@ -5,6 +5,7 @@ import { CourseCard } from '@/components/CourseCard';
 import { SessionRow } from '@/components/SessionRow';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { HeroCarousel } from '@/components/HeroCarousel';
+import { IMSTrainingCard } from '@/components/IMSTraining';
 import { connection } from 'next/server';
 import {
   getFeaturedCourses,
@@ -271,6 +272,10 @@ export default async function Home() {
           </Link>
         </div>
         <div className="rounded-2xl border border-(--border) bg-(--bg-card) p-6">
+          {/* Featured IMS Training */}
+<div className="mb-6">
+  <IMSTrainingCard />
+</div>
           {sessions.length === 0 ? (
             <EmptyState
               title={isSupabaseConfigured() ? 'No upcoming sessions' : 'Connect Supabase to load live data'}
