@@ -4,6 +4,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { CourseSession } from '@/types/database';
+import { IMSTrainingCard } from '@/components/IMSTraining';
 
 
 type Session = CourseSession & {
@@ -200,9 +201,14 @@ export function SessionViews({ sessions }: Props) {
     setSelectedDate(dateKey(today));
   }
 
-  return (
-    <div className="mt-8">
-      {/* View selector */}
+return (
+  <div className="mt-8 space-y-8">
+    {/* Featured Upcoming Training */}
+    <section>
+ 
+
+      <IMSTrainingCard />
+    </section>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-(--text-secondary)">
           {sessions.length} upcoming session{sessions.length !== 1 ? 's' : ''}
