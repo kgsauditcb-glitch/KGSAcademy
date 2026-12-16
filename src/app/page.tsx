@@ -276,12 +276,8 @@ export default async function Home() {
 <div className="mb-6">
   <IMSTrainingCard />
 </div>
-          {sessions.length === 0 ? (
-            <EmptyState
-              title={isSupabaseConfigured() ? 'No upcoming sessions' : 'Connect Supabase to load live data'}
-              hint={isSupabaseConfigured() ? 'Check back soon or browse all courses.' : 'Copy .env.example to .env.local and run the migration.'}
-            />
-          ) : (
+        
+          {sessions.length > 0 &&
             sessions.map((s) => (
               <SessionRow
                 key={s.id}
@@ -289,9 +285,9 @@ export default async function Home() {
                 courseTitle={s.courses?.title}
                 courseSlug={s.courses?.slug}
               />
-            ))
-          )}
-        </div>
+            ))}
+</div>
+
       </section>
 
       {/* Featured courses */}
