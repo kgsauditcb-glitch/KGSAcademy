@@ -8,6 +8,7 @@ import { MobileNav } from '@/components/MobileNav';
 import './globals.css';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://www.kgsacademy.org'),
   title: {
     default: 'KGS Academy — Professional Learning',
     template: '%s | KGS Academy',

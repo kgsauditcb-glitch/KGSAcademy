@@ -1,4 +1,5 @@
 
+import { Suspense } from 'react';
 import { SessionViews } from '@/components/SessionViews';
 import { getUpcomingSessions, isSupabaseConfigured } from '@/lib/data';
 
@@ -33,7 +34,13 @@ export default async function CalendarPage() {
           </p>
         </div>
       ) : (
-        <SessionViews sessions={sessions} />
+        <Suspense
+          fallback={
+            <div className="mt-8 h-64 animate-pulse rounded-2xl bg-(--bg-card)" />
+          }
+        >
+          <SessionViews sessions={sessions} />
+        </Suspense>
       )}
     </div>
   );

@@ -2,9 +2,12 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
 export async function middleware(request: NextRequest) {
-  // Without Supabase credentials there is no session to refresh — let the
-  // request through; pages render their "not configured" empty states.
+  const isAdminPath = request.nextUrl.pathname.startsWith('/admin');
+
+  // Public pages don't need a session — skip Supabase entirely so crawler
+  // traffic never touches the auth/API layer.
   if (
+    !isAdminPath ||
     !process.env.NEXT_PUBLIC_SUPABASE_URL ||
     !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   ) {
@@ -40,8 +43,7 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   // Protect /admin routes (except /admin/login).
-  if (request.nextUrl.pathname.startsWith('/admin') &&
-      !request.nextUrl.pathname.startsWith('/admin/login')) {
+  if (!request.nextUrl.pathname.startsWith('/admin/login')) {
     if (!user) {
       const url = request.nextUrl.clone();
       url.pathname = '/admin/login';

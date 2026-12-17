@@ -4,7 +4,10 @@ import Link from 'next/link';
 import { CourseCard } from '@/components/CourseCard';
 import { getCourses, getCategories, getStandards, getActiveOffers, offerForCourse, isSupabaseConfigured } from '@/lib/data';
 
-export const metadata = { title: 'Courses' };
+export const metadata = {
+  title: 'Courses',
+  alternates: { canonical: '/courses' },
+};
 
 export default async function CoursesPage({
   searchParams,
@@ -100,6 +103,7 @@ const visibleStandards = q
   <div className="mt-8 flex flex-wrap items-center gap-2">
     <Link
       href={filterHref([], standardsSelected)}
+      prefetch={false}
       className={categoriesSelected.length === 0 ? chipActive : chip}
     >
       All
@@ -115,6 +119,7 @@ const visibleStandards = q
             toggleFilter(categoriesSelected, c.slug),
             standardsSelected
           )}
+          prefetch={false}
           className={isSelected ? chipActive : chip}
         >
           {c.name}
@@ -125,6 +130,7 @@ const visibleStandards = q
     {categoriesSelected.length > 0 && (
       <Link
   href={filterHref([], standardsSelected)}
+  prefetch={false}
   className={chipClear}
 >
   <span className="inline-flex items-center gap-1.5">
@@ -153,6 +159,7 @@ const visibleStandards = q
             categoriesSelected,
             toggleFilter(standardsSelected, s.slug)
           )}
+          prefetch={false}
           className={isSelected ? chipActive : chip}
         >
           {s.code}
@@ -163,6 +170,7 @@ const visibleStandards = q
     {standardsSelected.length > 0 && (
      <Link
   href={filterHref(categoriesSelected, [])}
+  prefetch={false}
   className={chipClear}
 >
    Clear

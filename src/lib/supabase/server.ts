@@ -1,4 +1,5 @@
 import { createServerClient } from '@supabase/ssr';
+import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 
 // Use this client in Server Components, Server Actions and Route Handlers.
@@ -24,6 +25,22 @@ export async function createClient() {
             // Session refresh is handled by middleware.
           }
         },
+      },
+    },
+  );
+}
+
+// Cookie-free client for public, cacheable reads. Safe to use inside
+// `use cache` scopes where `cookies()` is not allowed. RLS still applies —
+// public read policies are open to the anon role.
+export function createPublicClient() {
+  return createSupabaseClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
       },
     },
   );

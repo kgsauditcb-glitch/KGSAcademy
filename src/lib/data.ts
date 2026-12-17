@@ -1,5 +1,5 @@
-import { connection } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { cacheLife, cacheTag } from 'next/cache';
+import { createClient, createPublicClient } from '@/lib/supabase/server';
 import type { Course, CourseSession, Enquiry, Offer, Profile, Standard, Category } from '@/types/database';
 
 export function isSupabaseConfigured() {
@@ -26,8 +26,11 @@ export type CourseWithRelations = Course & {
 };
 
 export async function getFeaturedCourses(): Promise<CourseWithRelations[]> {
+  'use cache: remote';
+  cacheLife('hours');
+  cacheTag('courses');
   if (!isSupabaseConfigured()) return [];
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from('courses')
     .select(COURSE_SELECT)
@@ -48,9 +51,12 @@ export async function getCourses(filters?: {
   mode?: string;
   search?: string;
 }): Promise<CourseWithRelations[]> {
+  'use cache: remote';
+  cacheLife('hours');
+  cacheTag('courses');
   if (!isSupabaseConfigured()) return [];
 
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
   // Support both new multiple selections and existing single selections.
   const categorySlugs =
@@ -116,8 +122,11 @@ export async function getCourses(filters?: {
 }
 
 export async function getCourseBySlug(slug: string) {
+  'use cache: remote';
+  cacheLife('hours');
+  cacheTag('courses', 'sessions');
   if (!isSupabaseConfigured()) return null;
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from('courses')
     .select(`${COURSE_SELECT}, course_sessions (*)`)
@@ -131,9 +140,11 @@ export async function getCourseBySlug(slug: string) {
 export async function getUpcomingSessions(limit = 10): Promise<
   (CourseSession & { courses: Pick<Course, 'title' | 'slug'> | null })[]
 > {
+  'use cache: remote';
+  cacheLife('hours');
+  cacheTag('sessions');
   if (!isSupabaseConfigured()) return [];
-  await connection();
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from('course_sessions')
     .select('*, courses!inner ( title, slug, status )')
@@ -148,8 +159,11 @@ export async function getUpcomingSessions(limit = 10): Promise<
 }
 
 export async function getCategories(): Promise<Category[]> {
+  'use cache: remote';
+  cacheLife('hours');
+  cacheTag('taxonomy');
   if (!isSupabaseConfigured()) return [];
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from('categories')
     .select('*')
@@ -159,8 +173,11 @@ export async function getCategories(): Promise<Category[]> {
 }
 
 export async function getStandards(): Promise<Standard[]> {
+  'use cache: remote';
+  cacheLife('hours');
+  cacheTag('taxonomy');
   if (!isSupabaseConfigured()) return [];
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from('standards')
     .select('*')
@@ -273,8 +290,11 @@ export async function getCurrentProfile(): Promise<Profile | null> {
 // ---------------------------------------------------------------------------
 
 export async function getActiveOffers(): Promise<Offer[]> {
+  'use cache: remote';
+  cacheLife('hours');
+  cacheTag('offers');
   if (!isSupabaseConfigured()) return [];
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from('offers')
     .select('*')

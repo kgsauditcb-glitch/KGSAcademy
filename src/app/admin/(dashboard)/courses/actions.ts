@@ -1,7 +1,7 @@
 
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import type { CourseMode, CourseStatus } from '@/types/database';
@@ -288,6 +288,7 @@ on_demand: onDemand,
 }
 
 function revalidateCoursePages(slug?: string) {
+  updateTag('courses');
   revalidatePath('/');
   revalidatePath('/courses');
   revalidatePath('/admin');

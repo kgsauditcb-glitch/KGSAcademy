@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 
@@ -42,6 +42,8 @@ export async function createOffer(formData: FormData) {
   const { error } = await supabase.from('offers').insert(payload);
   if (error) throw new Error(error.message);
   revalidatePath('/admin/offers');
+  updateTag('offers');
+  updateTag('courses');
   revalidatePath('/');
   redirect('/admin/offers');
 }
@@ -53,6 +55,8 @@ export async function updateOffer(id: string, formData: FormData) {
   const { error } = await supabase.from('offers').update(payload).eq('id', id);
   if (error) throw new Error(error.message);
   revalidatePath('/admin/offers');
+  updateTag('offers');
+  updateTag('courses');
   revalidatePath('/');
   redirect('/admin/offers');
 }
@@ -62,6 +66,8 @@ export async function deleteOffer(id: string) {
   const { error } = await supabase.from('offers').delete().eq('id', id);
   if (error) throw new Error(error.message);
   revalidatePath('/admin/offers');
+  updateTag('offers');
+  updateTag('courses');
   revalidatePath('/');
 }
 
@@ -70,5 +76,7 @@ export async function toggleOffer(id: string, isActive: boolean) {
   const { error } = await supabase.from('offers').update({ is_active: isActive }).eq('id', id);
   if (error) throw new Error(error.message);
   revalidatePath('/admin/offers');
+  updateTag('offers');
+  updateTag('courses');
   revalidatePath('/');
 }
