@@ -6,6 +6,71 @@ import { NextResponse, type NextRequest } from 'next/server';
 // layout performs its own auth check, so failing closed here is safe.
 const AUTH_TIMEOUT_MS = 2500;
 
+// --- Bot filtering ---------------------------------------------------------
+// Allowlist: real search engines we want indexing the site.
+const ALLOWED_BOTS = [
+  'googlebot',
+  'bingbot',
+  'duckduckbot',
+  'slurp', // Yahoo
+  'baiduspider',
+  'yandexbot',
+  'applebot',
+];
+
+// Known bandwidth-wasting bots: AI crawlers, SEO-tool spiders, scrapers.
+const BLOCKED_BOTS = [
+  'gptbot',
+  'chatgpt-user',
+  'oai-searchbot',
+  'claudebot',
+  'claude-web',
+  'anthropic-ai',
+  'bytespider',
+  'ccbot',
+  'amazonbot',
+  'perplexitybot',
+  'semrushbot',
+  'ahrefsbot',
+  'dotbot',
+  'mj12bot',
+  'barkrowler',
+  'serpstatbot',
+  'zoominfobot',
+  'petalbot',
+  'screaming frog',
+];
+
+const BOT_UA_PATTERN = /bot|crawler|spider|scraper|headless/i;
+
+function botResponse(request: NextRequest) {
+  // Log blocks so the list can be tuned from Vercel logs.
+  console.log(
+    `[bot-blocked] ${request.headers.get('user-agent')} ${request.nextUrl.pathname}`,
+  );
+  return new NextResponse('Forbidden', { status: 403 });
+}
+
+function checkBot(request: NextRequest) {
+  const ua = request.headers.get('user-agent');
+
+  // Browsers and API clients always send a user-agent; scripts often don't.
+  if (!ua) return botResponse(request);
+
+  const lower = ua.toLowerCase();
+
+  if (BLOCKED_BOTS.some((b) => lower.includes(b))) {
+    return botResponse(request);
+  }
+
+  // Any other bot-like UA must be on the search-engine allowlist.
+  if (BOT_UA_PATTERN.test(ua) && !ALLOWED_BOTS.some((b) => lower.includes(b))) {
+    return botResponse(request);
+  }
+
+  return null;
+}
+
 async function getUserSafely(supabase: ReturnType<typeof createServerClient>) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
@@ -24,6 +89,9 @@ async function getUserSafely(supabase: ReturnType<typeof createServerClient>) {
 }
 
 export async function middleware(request: NextRequest) {
+  const blocked = checkBot(request);
+  if (blocked) return blocked;
+
   const pathname = request.nextUrl.pathname;
   const isAdminPath = pathname.startsWith('/admin');
 
