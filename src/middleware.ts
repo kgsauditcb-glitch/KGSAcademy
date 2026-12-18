@@ -1,13 +1,37 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-export async function middleware(request: NextRequest) {
-  const isAdminPath = request.nextUrl.pathname.startsWith('/admin');
+// Supabase auth must never be allowed to hang the middleware — a slow or
+// unreachable auth endpoint would otherwise surface as a 504. The admin
+// layout performs its own auth check, so failing closed here is safe.
+const AUTH_TIMEOUT_MS = 2500;
 
-  // Public pages don't need a session — skip Supabase entirely so crawler
-  // traffic never touches the auth/API layer.
+async function getUserSafely(supabase: ReturnType<typeof createServerClient>) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const result = await Promise.race([
+      supabase.auth.getUser(),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('auth timeout')), AUTH_TIMEOUT_MS);
+      }),
+    ]);
+    return result.data.user;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function middleware(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  const isAdminPath = pathname.startsWith('/admin');
+
+  // Public pages and the login page don't need a session — skip Supabase
+  // entirely so crawler traffic never touches the auth/API layer.
   if (
     !isAdminPath ||
+    pathname === '/admin/login' ||
     !process.env.NEXT_PUBLIC_SUPABASE_URL ||
     !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   ) {
@@ -37,19 +61,14 @@ export async function middleware(request: NextRequest) {
     },
   );
 
-  // Refresh the auth session on every request.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Refresh the auth session on admin requests.
+  const user = await getUserSafely(supabase);
 
-  // Protect /admin routes (except /admin/login).
-  if (!request.nextUrl.pathname.startsWith('/admin/login')) {
-    if (!user) {
-      const url = request.nextUrl.clone();
-      url.pathname = '/admin/login';
-      url.searchParams.set('next', request.nextUrl.pathname);
-      return NextResponse.redirect(url);
-    }
+  if (!user) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/admin/login';
+    url.searchParams.set('next', pathname);
+    return NextResponse.redirect(url);
   }
 
   return response;
