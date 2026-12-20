@@ -4,7 +4,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { CourseSession } from '@/types/database';
-import { IMSTrainingCard } from '@/components/IMSTraining';
+import { IMSTrainingCard, ISO42001TrainingCard } from '@/components/IMSTraining';
 
 
 type Session = CourseSession & {
@@ -208,6 +208,11 @@ return (
  
 
       <IMSTrainingCard />
+
+
+<div className="mt-6">
+  <ISO42001TrainingCard/>
+</div>
     </section>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-(--text-secondary)">
