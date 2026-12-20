@@ -5,7 +5,7 @@ import { CourseCard } from '@/components/CourseCard';
 import { SessionRow } from '@/components/SessionRow';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { HeroCarousel } from '@/components/HeroCarousel';
-import { IMSTrainingCard } from '@/components/IMSTraining';
+import { IMSTrainingCard, ISO42001TrainingCard } from '@/components/IMSTraining';
 import { connection } from 'next/server';
 import {
   getFeaturedCourses,
@@ -275,6 +275,11 @@ export default async function Home() {
           {/* Featured IMS Training */}
 <div className="mb-6">
   <IMSTrainingCard />
+</div>
+
+
+<div className="mt-6">
+  <ISO42001TrainingCard />
 </div>
         
           {sessions.length > 0 &&
